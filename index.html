@@ -28,7 +28,7 @@
     .top-bar {
       width: 100%; max-width: 1400px;
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 25px; gap: 15px; 
+      margin-bottom: 20px; gap: 15px; 
     }
 
     .weather-section {
@@ -64,7 +64,7 @@
     .main-title h1 { margin: 0; font-size: 1.8em; color: #FADB00; text-shadow: 0 2px 5px rgba(0,0,0,0.5); }
     .main-title p { margin: 5px 0 0 0; color: #aaaaaa; font-size: 0.9em; }
 
-    /* 🕒 加入時鐘與重整按鈕的排版 */
+    /* 時鐘與全局重整按鈕排版 */
     .clock-container { flex: 1; display: flex; justify-content: flex-end; align-items: center; gap: 15px; }
     
     .realtime-clock {
@@ -87,28 +87,74 @@
     .status-ok { color: #00ffaa; }
     .status-error { color: #ff5555; }
 
-    /* 🔄 專屬的 Refresh 按鈕樣式 */
+    /* Refresh 按鈕樣式 */
     .refresh-btn {
       background: rgba(0, 34, 68, 0.8); border: 2px solid #334455; color: #aaaaaa; 
       border-radius: 50%; width: 48px; height: 48px; cursor: pointer; 
       display: flex; justify-content: center; align-items: center;
       transition: all 0.3s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-      padding: 0; outline: none;
+      padding: 0; outline: none; flex-shrink: 0;
     }
     .refresh-btn:hover { background: #FADB00; color: #001122; border-color: #FADB00; }
     .refresh-btn:active { transform: scale(0.9); }
-    /* 按鈕旋轉動畫 */
     .spin svg { animation: spinIcon 1s linear infinite; }
     @keyframes spinIcon { 100% { transform: rotate(360deg); } }
 
-    /* 按鈕分頁樣式 */
-    .station-tabs {
-      display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; 
-      width: 100%; max-width: 1400px; margin-bottom: 20px;
+    /* 橫向滑動膠囊分頁按鈕 */
+    .tabs-wrapper {
+      position: sticky; top: 0; z-index: 101;
+      width: 100%; max-width: 1400px; margin-bottom: 15px;
+      background-color: rgba(0, 34, 68, 0.7);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     }
+
+    .station-tabs {
+      display: flex; gap: 10px;
+      width: 100%;
+      padding: 12px 10px;
+      overflow-x: auto; white-space: nowrap;
+      -ms-overflow-style: none; scrollbar-width: none;
+    }
+    .station-tabs::-webkit-scrollbar { display: none; }
+
+    .tab-scroll-arrow {
+      position: absolute; top: 0; bottom: 0; width: 38px; z-index: 2;
+      border: none; padding: 0; cursor: pointer;
+      display: flex; align-items: center;
+      color: #FADB00;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .tab-scroll-arrow.visible {
+      opacity: 1; pointer-events: auto;
+    }
+    .tab-scroll-arrow.left {
+      left: 0; justify-content: flex-start; padding-left: 4px;
+      background: linear-gradient(to right, rgba(0, 34, 68, 0.95) 55%, rgba(0, 34, 68, 0));
+    }
+    .tab-scroll-arrow.right {
+      right: 0; justify-content: flex-end; padding-right: 4px;
+      background: linear-gradient(to left, rgba(0, 34, 68, 0.95) 55%, rgba(0, 34, 68, 0));
+    }
+    .tab-scroll-arrow.left svg {
+      animation: arrowBlinkLeft 1.2s ease-in-out infinite;
+    }
+    .tab-scroll-arrow.right svg {
+      animation: arrowBlinkRight 1.2s ease-in-out infinite;
+    }
+    @keyframes arrowBlinkLeft {
+      0%, 100% { opacity: 1; transform: translateX(0); }
+      50% { opacity: 0.25; transform: translateX(-3px); }
+    }
+    @keyframes arrowBlinkRight {
+      0%, 100% { opacity: 1; transform: translateX(0); }
+      50% { opacity: 0.25; transform: translateX(3px); }
+    }
+
     .tab-btn {
+      flex: 0 0 auto; 
       background: rgba(0, 34, 68, 0.8); border: 2px solid #334455; color: #aaaaaa; 
-      padding: 10px 20px; border-radius: 8px; font-size: 1.2em; font-weight: bold; 
+      padding: 8px 18px; border-radius: 20px; font-size: 1.1em; font-weight: bold; 
       cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
     }
     .tab-btn:hover { background: rgba(0, 51, 102, 0.8); color: #ffffff; }
@@ -124,67 +170,63 @@
     .eta-board { 
       display: none; 
       background: #001122; border: 3px solid #FADB00; border-radius: 12px; 
-      padding: 20px 10px 20px 20px; width: 100%; box-shadow: 0 8px 20px rgba(0,0,0,0.5); 
+      padding: 15px 15px 20px 15px; width: 100%; box-shadow: 0 8px 20px rgba(0,0,0,0.5); 
     }
     .eta-board.active { display: block; }
     
-  /* 📌 讓站名與重整按鈕釘死在頂部，並加上 70% 透明與毛玻璃特效 */
+    /* 吸頂透明毛玻璃站名列 (配合膠囊列高度微調 top 偏移) */
     .header { 
       display: flex; justify-content: center; align-items: center; gap: 15px;
-      border-bottom: 2px solid #334455; padding-bottom: 12px; margin-bottom: 15px; margin-right: 10px; 
-      
-      /* 吸頂魔法 */
-      position: sticky; 
-      top: 0; 
-      z-index: 100; 
-      padding-top: 10px; 
-      
-      /* 🌟 70% 透明度 (0.7) 的深藍色背景 */
-      background-color: rgba(0, 17, 34, 0.2); 
-      
-      /* 🌟 毛玻璃模糊特效 (讓透上來的字體模糊，保持標題清晰) */
-      backdrop-filter: blur(1px);
-      -webkit-backdrop-filter: blur(1px); /* 專為 Safari/iOS 支援 */
+      border-bottom: 2px solid #334455; padding-bottom: 12px; margin-bottom: 15px; 
+      position: sticky; top: 62px; z-index: 100; padding-top: 10px; 
+      background-color: rgba(0, 17, 34, 0.7); 
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border-radius: 8px 8px 0 0;
     }
 
     .station-name { font-size: 1.7em; color: #FADB00; font-weight: bold; margin: 0; }
     
-    //.list-container { max-height: 480px; overflow-y: auto; padding-right: 10px; }
-    //.list-container::-webkit-scrollbar { width: 6px; }
-    //.list-container::-webkit-scrollbar-track { background: rgba(0, 17, 34, 0.5); border-radius: 4px; }
-    //.list-container::-webkit-scrollbar-thumb { background: #334455; border-radius: 4px; }
-    //.list-container::-webkit-scrollbar-thumb:hover { background: #FADB00; } 
+    /* 現代化立體巴士班次卡片 */
+    .bus-item { 
+      display: flex; justify-content: space-between; align-items: center; 
+      margin-bottom: 12px; padding: 12px 15px; border-radius: 12px; 
+      background: linear-gradient(145deg, #002244, #001a33);
+      box-shadow: 4px 4px 10px rgba(0,0,0,0.4), -2px -2px 8px rgba(255,255,255,0.05);
+      border-left: 4px solid #334455;
+      transition: transform 0.2s ease;
+    }
+    .bus-item:has(.badge-ctb) { border-left-color: #FADB00; }
+    .bus-item:has(.badge-kmb) { border-left-color: #ff3333; }
 
-    .bus-item { display: flex; justify-content: space-between; align-items: center; background: #002244; margin-bottom: 10px; padding: 10px 12px; border-radius: 8px; }
-    .bus-info { display: flex; align-items: center; gap: 10px; }
-    .route-badge { background: #0066cc; color: #ffffff; font-size: 1.5em; font-weight: 900; padding: 2px 8px; border-radius: 6px; min-width: 55px; text-align: center; }
+    .bus-info { display: flex; align-items: center; gap: 12px; }
+    .route-badge { background: #0066cc; color: #ffffff; font-size: 1.5em; font-weight: 900; padding: 4px 10px; border-radius: 8px; min-width: 60px; text-align: center; }
     .route-red { background: #e60000; color: #ffffff; } 
     
-    .dest-text { font-size: 1em; color: #ffffff; }
+    .dest-text { font-size: 1.05em; color: #ffffff; line-height: 1.4; }
     .eta-container { text-align: right; }
     .abs-time { font-size: 0.85em; color: #aaaaaa; margin-bottom: 2px; letter-spacing: 1px; }
     .eta-time { font-size: 1.7em; font-weight: bold; }
     
     .no-data { text-align: center; font-size: 1.4em; color: #ff5555; padding: 15px 0; }
-    .company-badge { font-size: 0.75em; padding: 1px 4px; border-radius: 3px; font-weight: bold; margin-left: 5px;}
+    .company-badge { font-size: 0.75em; padding: 2px 6px; border-radius: 4px; font-weight: bold; display: inline-block; margin-top: 2px; }
     .badge-ctb { background: #FADB00; color: #001122; }
     .badge-kmb { background: #ff3333; color: #fff; }
 
-    /* 📱 手機版專屬設定：隱藏日期時間、縮小按鈕 */
+    /* 手機版專屬設定 */
     @media (max-width: 899px) {
-      .top-bar { flex-direction: column; justify-content: center; gap: 15px; }
+      .top-bar { flex-direction: column; justify-content: center; gap: 12px; }
       .weather-section { justify-content: center; }
       .clock-container { justify-content: center; width: 100%; display: flex; gap: 10px; }
       
       .date-text, .time-text { display: none; }
       
       .realtime-clock { padding: 8px 15px; font-size: 1.2em; flex: 1; }
-      .status-indicator { margin-top: 0; text-align: center; font-size: 0.8em; }
+      .status-indicator { margin-top: 0; text-align: center; font-size: 0.85em; }
       
       .refresh-btn { width: 42px; height: 42px; }
-
-      /* 🌟 新增：在手機版將主標題字體縮小 */
       .main-title h1 { font-size: 1.3em; }
+      .header { top: 56px; }
+      .station-name { font-size: 1.4em; }
     }
   </style>
 </head>
@@ -201,20 +243,27 @@
       <p>智能出門儀表板</p>
     </div>
     
-    <!-- 🌟 在時鐘左邊加入「全局更新」按鈕 -->
     <div class="clock-container">
-      <button id="global-refresh-btn" class="refresh-btn" onclick="manualGlobalRefresh()">
+      <button id="global-refresh-btn" class="refresh-btn" onclick="manualGlobalRefresh()" title="全部更新">
         <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
       </button>
       <div id="realtime-clock" class="realtime-clock"></div>
     </div>
   </div>
 
-  <div id="tabs-container" class="station-tabs"></div>
+  <div class="tabs-wrapper">
+    <button id="tab-arrow-left" class="tab-scroll-arrow left" onclick="scrollTabs(-1)" aria-label="向左捲動車站" title="向左捲動">
+      <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </button>
+    <div id="tabs-container" class="station-tabs"></div>
+    <button id="tab-arrow-right" class="tab-scroll-arrow right" onclick="scrollTabs(1)" aria-label="向右捲動車站" title="向右捲動">
+      <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </button>
+  </div>
   <div id="boards-container" class="boards-container"></div>
 
   <script>
-    // 🌤️ 天文台實時天氣
+    // 天文台實時天氣
     async function fetchCurrentWeather() {
       try {
         const resRhr = await fetch('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc');
@@ -263,7 +312,7 @@
     fetchCurrentWeather();
     setInterval(fetchCurrentWeather, 600000); 
 
-    // ⛈️ 天氣警告
+    // 天氣警告
     async function fetchWeatherWarnings() {
       try {
         const res = await fetch('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=tc');
@@ -313,7 +362,7 @@
     fetchWeatherWarnings();
     setInterval(fetchWeatherWarnings, 60000);
 
-    // 🕒 時鐘 (結合隱藏用 class)
+    // 時鐘
     function updateClock() {
       const now = new Date();
       const hours = String(now.getHours()).padStart(2, '0');
@@ -322,19 +371,23 @@
       const year = now.getFullYear(), month = now.getMonth() + 1, date = now.getDate();
       const days = ['日', '一', '二', '三', '四', '五', '六'];
       
+      const statusEl = document.getElementById('api-status');
+      const currentStatusText = statusEl ? statusEl.innerHTML : '🟢 系統啟動中...';
+      const currentStatusClass = statusEl ? statusEl.className : 'status-indicator status-ok';
+
       document.getElementById('realtime-clock').innerHTML = `
         <div class="date-text">${year}年${month}月${date}日 (星期${days[now.getDay()]})</div>
         <div class="time-text">${hours}:${minutes}:${seconds}</div>
-        <div id="api-status" class="status-indicator status-ok">🟢 系統正常</div>
+        <div id="api-status" class="${currentStatusClass}">${currentStatusText}</div>
       `;
     }
     updateClock();
     setInterval(updateClock, 1000);
 
-    // 🚌 巴士設定 (保留 9號線 的 excludeDest)
+    // 巴士設定 (已加入 Emoji 圖示)
     const STATIONS = [
       {
-        stationName: "山翠苑 / 東區醫院",
+        stationName: "🏥 山翠苑 / 東區醫院",
         routes: [
           { route: '8H', type: 'CTB', ctbStopId: '001231' },
           { route: '81', type: 'CTB', ctbStopId: '001231' },
@@ -344,7 +397,7 @@
         ]
       },
       {
-        stationName: "筲箕灣官立中學",
+        stationName: "🏫 筲箕灣官立中學",
         routes: [
           { route: '14', type: 'CTB', ctbStopId: '001232' },
           { route: '8H', type: 'CTB', ctbStopId: '001232' },
@@ -355,43 +408,89 @@
         ]
       },
       {
-        stationName: "筲箕灣巴士總站",
+        stationName: "🚌 筲箕灣巴士總站",
         routes: [
-          { route: '9', type: 'CTB', ctbStopId: '001207', excludeDest: '筲箕灣' },
+          { route: '9', type: 'CTB', ctbStopId: '001207', excludeDest: '筲箕灣' }
         ]
       },
       {
-        stationName: "西灣河地鐵站",
+        stationName: "🚇 西灣河地鐵站",
         routes: [
           { route: '14', type: 'CTB', ctbStopId: '001316' },
+          { route: '694', type: 'CTB', ctbStopId: '001316' }
         ]
       },
       {
-        stationName: "紅隧往九龍",
+        stationName: "🌉 紅隧往九龍",
         routes: [
           { route: '111', type: 'JOINT', ctbStopId: '001475', kmbStopId: '11B2034DDF30617A' },
           { route: '116', type: 'JOINT', ctbStopId: '001475', kmbStopId: '11B2034DDF30617A' },
           { route: '107', type: 'JOINT', ctbStopId: '001475', kmbStopId: '11B2034DDF30617A' },
-          { route: '108', type: 'JOINT', ctbStopId: '001475', kmbStopId: '11B2034DDF30617A' },
+          { route: '108', type: 'JOINT', ctbStopId: '001475', kmbStopId: '11B2034DDF30617A' }
         ]
       },
       {
-        stationName: "紅隧往港島",
+        stationName: "🌉 紅隧往港島",
         routes: [
-          { route: '118', type: 'JOINT', ctbStopId: '001476', kmbStopId: 'C564EDC91AFD7D04' },
+          { route: '118', type: 'JOINT', ctbStopId: '001476', kmbStopId: 'C564EDC91AFD7D04' }
+        ]
+      },
+      {
+        stationName: "⛰️ 山翠苑 / 興民邨",
+        routes: [
+          { route: '9', type: 'CTB', ctbStopId: '001322' },
+          { route: '14', type: 'CTB', ctbStopId: '001322' }
+        ]
+      },
+      {
+        stationName: "🛍️ 康怡廣場",
+        routes: [
+          { route: '81', type: 'CTB', ctbStopId: '001287' },
+          { route: '106', type: 'JOINT', ctbStopId: '001287', kmbStopId: '57C02E8F67CF625E' }
+        ]
+      },
+      {
+        stationName: "🏙️ 太子聯合廣場",
+        routes: [
+          { route: '118', type: 'JOINT', ctbStopId: '001557', kmbStopId: ['028FA893A173A464', '6FFA120DD2FA4790'] }
         ]
       }
-
     ];
 
-    // 切換看板分頁
+    // 切換看板分頁 (點擊按鈕時平滑捲動將該按鈕置中)
     window.switchTab = function(selectedIndex) {
-      document.querySelectorAll('.tab-btn').forEach((btn, index) => {
-        index === selectedIndex ? btn.classList.add('active') : btn.classList.remove('active');
+      const btns = document.querySelectorAll('.tab-btn');
+      btns.forEach((btn, index) => {
+        if (index === selectedIndex) {
+          btn.classList.add('active');
+          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        } else {
+          btn.classList.remove('active');
+        }
       });
       document.querySelectorAll('.eta-board').forEach((board, index) => {
         index === selectedIndex ? board.classList.add('active') : board.classList.remove('active');
       });
+    };
+
+    // 更新車站分頁左右捲動箭頭顯示狀態
+    function updateTabScrollArrows() {
+      const tabsContainer = document.getElementById('tabs-container');
+      const leftArrow = document.getElementById('tab-arrow-left');
+      const rightArrow = document.getElementById('tab-arrow-right');
+      if (!tabsContainer || !leftArrow || !rightArrow) return;
+
+      const canScrollLeft = tabsContainer.scrollLeft > 2;
+      const canScrollRight = tabsContainer.scrollLeft + tabsContainer.clientWidth < tabsContainer.scrollWidth - 2;
+
+      leftArrow.classList.toggle('visible', canScrollLeft);
+      rightArrow.classList.toggle('visible', canScrollRight);
+    }
+
+    window.scrollTabs = function(direction) {
+      const tabsContainer = document.getElementById('tabs-container');
+      if (!tabsContainer) return;
+      tabsContainer.scrollBy({ left: direction * 220, behavior: 'smooth' });
     };
 
     function initBoards() {
@@ -404,12 +503,11 @@
           <button class="tab-btn ${isActive}" onclick="switchTab(${index})">${station.stationName}</button>
         `);
 
-        // 🌟 每個看板 Header 右側加入專屬的 Refresh 按鈕
         container.insertAdjacentHTML('beforeend', `
           <div class="eta-board ${isActive}" id="board-${index}">
             <div class="header">
               <div class="station-name">${station.stationName}</div>
-              <button class="refresh-btn" id="refresh-board-${index}" onclick="fetchSingleBoard(${index})">
+              <button class="refresh-btn" id="refresh-board-${index}" onclick="fetchSingleBoard(${index})" title="更新此站">
                 <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
               </button>
             </div>
@@ -417,9 +515,13 @@
           </div>
         `);
       });
+
+      tabsContainer.addEventListener('scroll', updateTabScrollArrows, { passive: true });
+      window.addEventListener('resize', updateTabScrollArrows);
+      requestAnimationFrame(updateTabScrollArrows);
     }
 
-    // 🌟 核心更新邏輯：重構為獨立獲取單一看板，方便按鈕獨立重整
+    // 獨立更新單一看板
     async function fetchSingleBoard(index) {
       const station = STATIONS[index];
       const listContainer = document.getElementById(`eta-list-${index}`);
@@ -427,12 +529,11 @@
       let hasError = false;
       let allBuses = []; 
 
-      // 按下時加上旋轉動畫
       if (btn) btn.classList.add('spin');
 
       const promises = station.routes.map(async (config) => {
         try {
-          if (config.type === 'CTB' || config.type === 'JOINT') {
+          if ((config.type === 'CTB' || config.type === 'JOINT') && config.ctbStopId) {
             const res = await fetch(`https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${config.ctbStopId}/${config.route}`);
             if (!res.ok) throw new Error();
             const json = await res.json();
@@ -443,16 +544,19 @@
               });
             }
           }
-          if (config.type === 'JOINT' && config.kmbStopId) {
-            const kmbRes = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${config.kmbStopId}`);
-            if (!kmbRes.ok) throw new Error();
-            const kmbJson = await kmbRes.json();
-            if (kmbJson.data) {
-              kmbJson.data.filter(b => b.route === config.route && b.eta && b.eta !== "").forEach(b => {
-                if (config.excludeDest && b.dest_tc.includes(config.excludeDest)) return;
-                allBuses.push({ route: config.route, company: 'KMB', eta: b.eta, dest: b.dest_tc });
-              });
-            }
+          if ((config.type === 'KMB' || config.type === 'JOINT') && config.kmbStopId) {
+            const kmbIds = Array.isArray(config.kmbStopId) ? config.kmbStopId : [config.kmbStopId];
+            await Promise.all(kmbIds.map(async (stopId) => {
+              const kmbRes = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${stopId}`);
+              if (!kmbRes.ok) throw new Error();
+              const kmbJson = await kmbRes.json();
+              if (kmbJson.data) {
+                kmbJson.data.filter(b => b.route === config.route && b.eta && b.eta !== "").forEach(b => {
+                  if (config.excludeDest && b.dest_tc.includes(config.excludeDest)) return;
+                  allBuses.push({ route: config.route, company: 'KMB', eta: b.eta, dest: b.dest_tc });
+                });
+              }
+            }));
           }
         } catch (err) { hasError = true; }
       });
@@ -507,7 +611,6 @@
         `);
       });
 
-      // 載入完成移除旋轉動畫
       if (btn) btn.classList.remove('spin');
       return hasError;
     }
@@ -529,7 +632,7 @@
       }
     }
 
-    // 🌟 全局手動重整 (天氣 + 全部看板)
+    // 全局手動重整
     async function manualGlobalRefresh() {
       const btn = document.getElementById('global-refresh-btn');
       if (btn) btn.classList.add('spin');
@@ -545,9 +648,9 @@
 
     initBoards();
     fetchAllStations();
-    setInterval(fetchAllStations, 10000); // 維持每10秒背景自動更新一次
+    setInterval(fetchAllStations, 10000);
 
-    // 註冊 Service Worker 讓 Android Chrome 辨識為 App
+    // 註冊 Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(()=>{});
