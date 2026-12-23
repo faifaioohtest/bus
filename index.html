@@ -309,7 +309,7 @@
           }
           container.innerHTML = `
             <div class="weather-badge">
-              <img src="${iconUrl}" alt="天氣圖示" style="height: 45px; object-fit: contain;">
+              <img src="${iconUrl}" alt="天氣圖示" style="height: 45px; object-fit: contain;" onerror="this.style.display='none'">
               <span class="weather-temp">${tempStr}°C</span>
               <div class="weather-details">
                 <div>💧 濕度: ${humidityStr}%</div>
@@ -324,7 +324,59 @@
     fetchCurrentWeather();
     setInterval(fetchCurrentWeather, 600000); 
 
-    // 天氣警告
+    // 天氣警告字典對映 (優先比對官方 code，再依警告名稱關鍵字對映)
+    const WARNING_CODE_MAP = {
+      WTS:    { img: 'ts.gif',       color: '#ffcc00' },
+      WRAINA: { img: 'raina.gif',    color: '#ffcc00' },
+      WRAINR: { img: 'rainr.gif',    color: '#ff3333' },
+      WRAINB: { img: 'rainb.gif',    color: '#aaaaaa' },
+      WCOLD:  { img: 'cold.gif',     color: '#00ccff' },
+      WHOT:   { img: 'vhot.gif',     color: '#ff3333' },
+      WFIREY: { img: 'firey.gif',    color: '#ffcc00' },
+      WFIRER: { img: 'firer.gif',    color: '#ff3333' },
+      WMSGNL: { img: 'sms.gif',      color: '#aaaaaa' },
+      WL:     { img: 'landslip.gif', color: '#ffcc00' },
+      WFNTSA: { img: 'ntfl.gif',     color: '#00ccff' },
+      WFROST: { img: 'frost.gif',    color: '#00ccff' },
+      TC1:    { img: 'tc1.gif',      color: '#ffffff' },
+      TC3:    { img: 'tc3.gif',      color: '#ffcc00' },
+      TC8NW:  { img: 'tc8nw.gif',    color: '#ff3333' },
+      TC8SW:  { img: 'tc8sw.gif',    color: '#ff3333' },
+      TC8NE:  { img: 'tc8ne.gif',    color: '#ff3333' },
+      TC8SE:  { img: 'tc8se.gif',    color: '#ff3333' },
+      TC9:    { img: 'tc9.gif',      color: '#ff3333' },
+      TC10:   { img: 'tc10.gif',     color: '#ff3333' }
+    };
+
+    const WARNING_NAME_RULES = [
+      { match: ['雷暴'],         img: 'ts.gif',       color: '#ffcc00' },
+      { match: ['寒冷'],         img: 'cold.gif',     color: '#00ccff' },
+      { match: ['酷熱'],         img: 'vhot.gif',     color: '#ff3333' },
+      { match: ['季候風'],       img: 'sms.gif',      color: '#aaaaaa' },
+      { match: ['山泥傾瀉'],     img: 'landslip.gif', color: '#ffcc00' },
+      { match: ['水浸'],         img: 'ntfl.gif',     color: '#00ccff' },
+      { match: ['霜凍'],         img: 'frost.gif',    color: '#00ccff' },
+      { match: ['一號'],         img: 'tc1.gif',      color: '#ffffff' },
+      { match: ['三號'],         img: 'tc3.gif',      color: '#ffcc00' },
+      { match: ['八號', '西北'], img: 'tc8nw.gif',    color: '#ff3333' },
+      { match: ['八號', '西南'], img: 'tc8sw.gif',    color: '#ff3333' },
+      { match: ['八號', '東北'], img: 'tc8ne.gif',    color: '#ff3333' },
+      { match: ['八號', '東南'], img: 'tc8se.gif',    color: '#ff3333' },
+      { match: ['八號'],         img: 'tc8nw.gif',    color: '#ff3333' },
+      { match: ['九號'],         img: 'tc9.gif',      color: '#ff3333' },
+      { match: ['十號'],         img: 'tc10.gif',     color: '#ff3333' }
+    ];
+
+    function resolveWarningStyle(warn) {
+      const code = warn.code || '';
+      const name = warn.name || '';
+      if (WARNING_CODE_MAP[code]) return WARNING_CODE_MAP[code];
+      const codeKey = Object.keys(WARNING_CODE_MAP).find(k => code.includes(k));
+      if (codeKey) return WARNING_CODE_MAP[codeKey];
+      const nameRule = WARNING_NAME_RULES.find(rule => rule.match.every(kw => name.includes(kw)));
+      return nameRule || { img: '', color: '#ffffff' };
+    }
+
     async function fetchWeatherWarnings() {
       try {
         const res = await fetch('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=tc');
@@ -334,36 +386,13 @@
         if (warnings.length === 0) { warnContainer.innerHTML = ''; return; }
         warnContainer.innerHTML = '';
         warnings.forEach(warn => {
-          let imgFile = '', color = '#ffffff';
-
-          if (warn.name.includes('雷暴')) { imgFile = 'ts.gif'; color = '#ffcc00'; }
-          else if (warn.code.includes('WRAINA')) { imgFile = 'raina.gif'; color = '#ffcc00'; }  
-          else if (warn.code.includes('WRAINR')) { imgFile = 'rainr.gif'; color = '#ff3333'; }  
-          else if (warn.code.includes('WRAINB')) { imgFile = 'rainb.gif'; color = '#aaaaaa'; }  
-          else if (warn.name.includes('寒冷')) { imgFile = 'cold.gif'; color = '#00ccff'; }
-          else if (warn.name.includes('酷熱')) { imgFile = 'vhot.gif'; color = '#ff3333'; }
-          else if (warn.code.includes('WFIREY')) { imgFile = 'firey.gif'; color = '#ffcc00'; }  
-          else if (warn.code.includes('WFIRER')) { imgFile = 'firer.gif'; color = '#ff3333'; }
-          else if (warn.name.includes('季候風')) { imgFile = 'sms.gif'; color = '#aaaaaa'; }
-          else if (warn.name.includes('山泥傾瀉')) { imgFile = 'landslip.gif'; color = '#ffcc00'; }
-          else if (warn.name.includes('水浸')) { imgFile = 'ntfl.gif'; color = '#00ccff'; }
-          else if (warn.name.includes('霜凍')) { imgFile = 'frost.gif'; color = '#00ccff'; }
-          else if (warn.name.includes('一號')) { imgFile = 'tc1.gif'; color = '#ffffff'; }
-          else if (warn.name.includes('三號')) { imgFile = 'tc3.gif'; color = '#ffcc00'; }
-          else if (warn.name.includes('八號') && warn.name.includes('西北')) { imgFile = 'tc8nw.gif'; color = '#ff3333'; }
-          else if (warn.name.includes('八號') && warn.name.includes('西南')) { imgFile = 'tc8sw.gif'; color = '#ff3333'; }
-          else if (warn.name.includes('八號') && warn.name.includes('東北')) { imgFile = 'tc8ne.gif'; color = '#ff3333'; }
-          else if (warn.name.includes('八號') && warn.name.includes('東南')) { imgFile = 'tc8se.gif'; color = '#ff3333'; }
-          else if (warn.name.includes('八號')) { imgFile = 'tc8nw.gif'; color = '#ff3333'; } 
-          else if (warn.name.includes('九號')) { imgFile = 'tc9.gif'; color = '#ff3333'; }
-          else if (warn.name.includes('十號')) { imgFile = 'tc10.gif'; color = '#ff3333'; }
-          
+          const { img: imgFile, color } = resolveWarningStyle(warn);
           const itemDiv = document.createElement('div');
           itemDiv.className = 'warn-icon';
-          itemDiv.style.borderColor = color; 
+          itemDiv.style.borderColor = color;
 
           if (imgFile !== '') {
-            itemDiv.innerHTML = `<img src="https://www.hko.gov.hk/tc/wxinfo/dailywx/images/${imgFile}" style="height: 28px; object-fit: contain;"> <span style="color: ${color};">${warn.name}</span>`;
+            itemDiv.innerHTML = `<img src="https://www.hko.gov.hk/tc/wxinfo/dailywx/images/${imgFile}" alt="${warn.name}" style="height: 28px; object-fit: contain;" onerror="this.style.display='none'"> <span style="color: ${color};">${warn.name}</span>`;
           } else {
             itemDiv.innerHTML = `<span style="color: ${color};">${warn.name}</span>`;
           }
@@ -494,6 +523,12 @@
         start: '15:31',
         end: '19:00',
         order: ['康怡廣場']
+      },
+      {
+        days: [0],
+        start: '14:00',
+        end: '18:00',
+        order: ['筲箕灣巴士總站', '西灣河地鐵站']
       }
     ];
 
@@ -527,8 +562,12 @@
 
     const STATIONS = getOrderedStations();
 
+    let currentTabIndex = 0;
+
     // 切換看板分頁 (點擊按鈕時平滑捲動將該按鈕置中)
     window.switchTab = function(selectedIndex) {
+      if (selectedIndex < 0 || selectedIndex >= STATIONS.length) return;
+      currentTabIndex = selectedIndex;
       const btns = document.querySelectorAll('.tab-btn');
       btns.forEach((btn, index) => {
         if (index === selectedIndex) {
